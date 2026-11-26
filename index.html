@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wastewater Treatment Plant Simulation</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="top">
+    <div>
+      <h1>Wastewater treatment plant</h1>
+      <p>Follow raw effluent through primary, secondary and tertiary treatment. Change the load and the process settings, then watch what each stage removes.</p>
+    </div>
+    <div class="actions">
+      <button id="btn-run" type="button">Pause</button>
+      <button id="btn-reset" type="button" class="ghost">Reset</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="plant" aria-label="Treatment plant simulation">
+      <canvas id="plant" width="1240" height="440" role="img"
+        aria-label="Animated flow diagram: screening, grit chamber, flotation, sedimentation, biological treatment, fine filtration and disinfection"></canvas>
+      <div id="stage-tabs" class="tabs" role="group" aria-label="Choose a stage to read about"></div>
+      <ul id="legend" class="legend" aria-label="Particle types"></ul>
+    </section>
+
+    <section class="panels">
+
+      <!-- Stage information -->
+      <article class="panel" id="info" aria-live="polite">
+        <h2 id="info-title"></h2>
+        <p class="tag" id="info-tag"></p>
+        <div id="info-body"></div>
+        <h3>Removed at this stage so far</h3>
+        <ul id="info-removed" class="removed"></ul>
+      </article>
+
+      <!-- Controls -->
+      <article class="panel controls">
+        <h2>Controls</h2>
+
+        <fieldset>
+          <legend>Presets</legend>
+          <div class="presets">
+            <button type="button" class="ghost" data-preset="domestic">Domestic sewage</button>
+            <button type="button" class="ghost" data-preset="oily">Oily industrial</button>
+            <button type="button" class="ghost" data-preset="muddy">Muddy stormwater</button>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Flow</legend>
+          <label class="slider">Flow rate
+            <input type="range" min="0.5" max="2" step="0.1" value="1" data-bind="flow" data-unit="×">
+            <output></output>
+          </label>
+          <label class="slider">Simulation speed
+            <input type="range" min="0.5" max="3" step="0.5" value="1" data-bind="speed" data-unit="×">
+            <output></output>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Incoming load (0 to 10)</legend>
+          <label class="slider">Coarse debris
+            <input type="range" min="0" max="10" step="1" value="3" data-bind="mix.debris">
+            <output></output>
+          </label>
+          <label class="slider">Grit
+            <input type="range" min="0" max="10" step="1" value="3" data-bind="mix.grit">
+            <output></output>
+          </label>
+          <label class="slider">Oil and grease
+            <input type="range" min="0" max="10" step="1" value="2" data-bind="mix.oil">
+            <output></output>
+          </label>
+          <label class="slider">Colloids (turbidity)
+            <input type="range" min="0" max="10" step="1" value="5" data-bind="mix.colloid">
+            <output></output>
+          </label>
+          <label class="slider">Organic matter (BOD)
+            <input type="range" min="0" max="10" step="1" value="8" data-bind="mix.organic">
+            <output></output>
+          </label>
+          <label class="slider">Pathogens
+            <input type="range" min="0" max="10" step="1" value="4" data-bind="mix.pathogen">
+            <output></output>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Process settings</legend>
+          <label class="slider">Alum dose
+            <input type="range" min="0" max="100" step="5" value="30" data-bind="alum" data-unit=" mg/L">
+            <output></output>
+          </label>
+          <label class="slider">Settling time
+            <input type="range" min="1" max="4" step="0.5" value="2" data-bind="settle" data-unit=" h">
+            <output></output>
+          </label>
+          <div class="radios" role="radiogroup" aria-label="Secondary treatment type">
+            <span>Secondary treatment</span>
+            <label><input type="radio" name="mode" value="aerobic" checked> Aerobic</label>
+            <label><input type="radio" name="mode" value="anaerobic"> Anaerobic</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Stages in service</legend>
+          <p class="hint">Untick a stage to bypass it and see what the plant loses.</p>
+          <div class="checks">
+            <label><input type="checkbox" data-stage="0" checked> Screening</label>
+            <label><input type="checkbox" data-stage="1" checked> Grit chamber</label>
+            <label><input type="checkbox" data-stage="2" checked> Flotation</label>
+            <label><input type="checkbox" data-stage="3" checked> Sedimentation</label>
+            <label><input type="checkbox" data-stage="4" checked> Biological</label>
+            <label><input type="checkbox" data-stage="5" checked> Filtration</label>
+            <label><input type="checkbox" data-stage="6" checked> Disinfection</label>
+          </div>
+        </fieldset>
+      </article>
+
+      <!-- Results -->
+      <article class="panel">
+        <h2>Plant performance</h2>
+        <p class="overall">Overall removal <strong id="overall">–</strong></p>
+        <p class="hint">Share of particles that were removed rather than discharged, counted over the whole run.</p>
+        <div id="rows" class="rows"></div>
+        <p class="hint" id="sludge-line"></p>
+      </article>
+
+    </section>
+  </main>
+
+  <footer>
+    Removal percentages in this model are illustrative teaching values, not design data. Stage descriptions follow the CE-4707 lecture slides.
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
